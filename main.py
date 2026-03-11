@@ -64,9 +64,12 @@ def read_root():
         "endpoints": {
             "GET /produtos": "Listar todos os produtos",
             "GET /produtos/{id}": "Obter um produto específico",
+            "GET /produtos/estoque/baixo": "Listar produtos com estoque baixo",
             "POST /produtos": "Criar um novo produto",
+            "POST /produtos/{id}/desconto": "Aplicar desconto a um produto",
             "PUT /produtos/{id}": "Atualizar um produto",
-            "DELETE /produtos/{id}": "Deletar um produto"
+            "DELETE /produtos/{id}": "Deletar um produto",
+            "GET /produtos/stats/resumo": "Obter estatísticas dos produtos"
         }
     }
 
@@ -161,6 +164,53 @@ def deletar_produto(
         status_code=404,
         detail=f"Produto com ID {produto_id} não encontrado"
     )
+
+# Modelo para aplicar desconto
+class Desconto(BaseModel):
+    percentual: float = Field(..., gt=0, le=100, description="Percentual de desconto (0-100)")
+
+# POST - Aplicar desconto a um produto
+@app.post("/produtos/{produto_id}/desconto", response_model=Produto, tags=["Produtos"])
+def aplicar_desconto(
+    produto_id: int = Path(..., gt=0, description="ID do produto"),
+    desconto: Desconto = None
+):
+    """Aplica um desconto percentual ao preço do produto"""
+    for i, produto in enumerate(produtos_db):
+        if produto["id"] == produto_id:
+            preco_original = produto["preco"]
+            valor_desconto = (preco_original * desconto.percentual) / 100
+            novo_preco = preco_original - valor_desconto
+            
+            produtos_db[i]["preco"] = round(novo_preco, 2)
+            produtos_db[i]["data_atualizacao"] = datetime.now()
+            
+            return {
+                **produtos_db[i],
+                "_desconto_aplicado": {
+                    "percentual": desconto.percentual,
+                    "preco_original": preco_original,
+                    "preco_final": novo_preco
+                }
+            }
+    
+    raise HTTPException(
+        status_code=404,
+        detail=f"Produto com ID {produto_id} não encontrado"
+    )
+
+# GET - Produtos com estoque baixo
+@app.get("/produtos/estoque/baixo", response_model=List[Produto], tags=["Estoque"])
+def produtos_estoque_baixo(
+    limite: int = Query(5, ge=0, description="Limite mínimo de quantidade em estoque")
+):
+    """Retorna lista de produtos com quantidade em estoque abaixo do limite especificado"""
+    produtos_baixo_estoque = [p for p in produtos_db if p["quantidade"] <= limite]
+    
+    if not produtos_baixo_estoque:
+        return []
+    
+    return produtos_baixo_estoque
 
 # Endpoint para estatísticas
 @app.get("/produtos/stats/resumo", tags=["Estatísticas"])
