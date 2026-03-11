@@ -1,0 +1,151 @@
+### API de Produtos - Exemplos de Requisições HTTP
+### Copie e cole estas requisições em uma ferramenta como Postman ou REST Client
+
+### ======================================================================
+### 1. LISTAR TODOS OS PRODUTOS (GET)
+### ======================================================================
+GET http://localhost:8000/produtos
+Content-Type: application/json
+
+### Listar com paginação
+GET http://localhost:8000/produtos?skip=0&limit=5
+
+### Filtrar por categoria
+GET http://localhost:8000/produtos?categoria=Eletrônicos
+
+### Filtrar por categoria com paginação
+GET http://localhost:8000/produtos?categoria=Periféricos&skip=0&limit=10
+
+### ======================================================================
+### 2. OBTER UM PRODUTO ESPECÍFICO (GET)
+### ======================================================================
+GET http://localhost:8000/produtos/1
+
+GET http://localhost:8000/produtos/2
+
+### ======================================================================
+### 3. CRIAR UM NOVO PRODUTO (POST)
+### ======================================================================
+POST http://localhost:8000/produtos
+Content-Type: application/json
+
+{
+  "nome": "Monitor Gamer",
+  "descricao": "Monitor 144Hz com tecnologia G-Sync",
+  "preco": 1899.99,
+  "quantidade": 25,
+  "categoria": "Periféricos"
+}
+
+### Criar produto sem descrição e categoria
+POST http://localhost:8000/produtos
+Content-Type: application/json
+
+{
+  "nome": "Webcam HD",
+  "preco": 199.90,
+  "quantidade": 50
+}
+
+### Criar produto completo
+POST http://localhost:8000/produtos
+Content-Type: application/json
+
+{
+  "nome": "SSD 1TB NVMe",
+  "descricao": "Unidade de armazenamento rápido",
+  "preco": 450.00,
+  "quantidade": 30,
+  "categoria": "Componentes"
+}
+
+### ======================================================================
+### 4. ATUALIZAR UM PRODUTO (PUT)
+### ======================================================================
+###  Atualizar produto com ID 1
+PUT http://localhost:8000/produtos/1
+Content-Type: application/json
+
+{
+  "nome": "Notebook Atualizado",
+  "descricao": "Notebook i7 com 16GB RAM",
+  "preco": 4500.00,
+  "quantidade": 12,
+  "categoria": "Eletrônicos"
+}
+
+### Atualizar preço e quantidade
+PUT http://localhost:8000/produtos/2
+Content-Type: application/json
+
+{
+  "nome": "Mouse Sem Fio",
+  "descricao": "Mouse óptico sem fio com bateria de longa duração",
+  "preco": 75.50,
+  "quantidade": 120,
+  "categoria": "Periféricos"
+}
+
+### ======================================================================
+### 5. DELETAR UM PRODUTO (DELETE)
+### ======================================================================
+DELETE http://localhost:8000/produtos/1
+
+DELETE http://localhost:8000/produtos/5
+
+### ======================================================================
+### 6. OBTER ESTATÍSTICAS (GET)
+### ======================================================================
+GET http://localhost:8000/produtos/stats/resumo
+
+### ======================================================================
+### 7. INFORMAÇÕES GERAIS DA API (GET)
+### ======================================================================
+GET http://localhost:8000/
+
+### ======================================================================
+### NOTAS PARA USAR COM POSTMAN
+### ======================================================================
+###
+### 1. Copie cada requisição abaixo
+### 2. Abra o Postman
+### 3. Cole a requisição na aba "HTTP" ou "Code"
+### 4. Selecione o método (GET, POST, PUT, DELETE)
+### 5. Adicione o URL em "Request URL"
+### 6. Para POST/PUT, vá em "Body" > "raw" > "JSON" e cole o JSON
+### 7. Clique em "Send"
+###
+### ======================================================================
+### EXEMPLOS COM CURL (Terminal/PowerShell)
+### ======================================================================
+
+# GET - Listar produtos
+# curl http://localhost:8000/produtos
+
+# GET - Obter produto com ID 1
+# curl http://localhost:8000/produtos/1
+
+# POST - Criar novo produto
+# curl -X POST http://localhost:8000/produtos ^
+#   -H "Content-Type: application/json" ^
+#   -d "{\"nome\": \"Teclado\", \"preco\": 250.00, \"quantidade\": 40, \"categoria\": \"Periféricos\"}"
+
+# PUT - Atualizar produto com ID 1
+# curl -X PUT http://localhost:8000/produtos/1 ^
+#   -H "Content-Type: application/json" ^
+#   -d "{\"nome\": \"Teclado Mecânico\", \"preco\": 350.00, \"quantidade\": 35, \"categoria\": \"Periféricos\"}"
+
+# DELETE - Deletar produto com ID 1
+# curl -X DELETE http://localhost:8000/produtos/1
+
+# GET - Obter estatísticas
+# curl http://localhost:8000/produtos/stats/resumo
+
+### ======================================================================
+### DOCUMENTAÇÃO INTERATIVA
+### ======================================================================
+###
+### Swagger UI: http://localhost:8000/docs
+### ReDoc: http://localhost:8000/redoc
+###
+### ======================================================================
